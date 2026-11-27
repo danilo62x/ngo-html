@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>ONG — Doações &amp; Campanhas</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/ngo.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app" data-guard="true">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    function filters() { return NGO.get().donationFilters; }
+
+    function buildColumns() {
+      const t = UI.t, icon = UI.icon;
+      return [
+        { key: 'donorName', header: t('donationsAdmin.columns.donor'), render: (d) => '<div class="flex items-center gap-3">' + UI.avatar(d.donorName, 'sm') + '<span class="font-medium text-heading">' + d.donorName + '</span></div>' },
+        { key: 'campaignTitle', header: t('donationsAdmin.columns.campaign'), render: (d) => '<span class="text-muted">' + d.campaignTitle + '</span>' },
+        { key: 'type', header: t('donationsAdmin.columns.type'), render: (d) => UI.badge(t('donationType.' + d.type), d.type === 'recorrente' ? 'brand' : 'gray', { icon: d.type === 'recorrente' ? 'repeat' : 'heart' }) },
+        { key: 'amount', header: t('donationsAdmin.columns.amount'), render: (d) => '<span class="font-semibold text-heading">' + UI.fmt(d.amount) + '</span>' },
+        { key: 'date', header: t('donationsAdmin.columns.date'), render: (d) => '<span class="text-muted">' + UI.fmtDate(d.date) + '</span>' },
+        { key: 'status', header: t('donationsAdmin.columns.status'), render: (d) => UI.statusPill(d.status, 'donationStatus') },
+        { key: 'actions', header: '', sortable: false, render: (d) => '<div class="flex justify-end"><button type="button" data-view="' + d.id + '" class="flex h-8 w-8 items-center justify-center rounded-lg border border-themed text-muted hover:text-brand-500" aria-label="' + t('common.view') + '">' + icon('eye', { size: 15 }) + '</button></div>' },
+      ];
+    }
+
+    function refreshTable() {
+      const st = NGO.get();
+      UI.dataTable({ id: 'donations-table', columns: buildColumns(), rows: Query.filterDonations(st.donations, filters()), pageSize: 10, searchable: false });
+      UI.renderTable('donations-table');
+    }
+
+    function showDetail(id) {
+      const t = UI.t, st = NGO.get();
+      const d = st.donations.find((x) => x.id === id);
+      if (!d) return;
+      const rows = [
+        ['donationsAdmin.columns.amount', UI.fmt(d.amount)],
+        ['donationsAdmin.columns.campaign', d.campaignTitle],
+        ['donationsAdmin.columns.type', t('donationType.' + d.type)],
+        ['donationsAdmin.method', t('donate.methods.' + d.method)],
+        ['donationsAdmin.columns.date', UI.fmtDate(d.date)],
+      ].map((r) => '<div class="flex items-center justify-between border-b border-themed pb-3"><dt class="text-muted">' + t(r[0]) + '</dt><dd class="font-medium text-heading">' + r[1] + '</dd></div>').join('');
+      const body =
+        '<div class="space-y-5"><div class="flex items-center gap-3">' + UI.avatar(d.donorName, 'lg') + '<div><p class="font-semibold text-heading">' + d.donorName + '</p>' + UI.statusPill(d.status, 'donationStatus') + '</div></div>' +
+        '<dl class="space-y-3 text-sm">' + rows + '</dl></div>';
+      document.getElementById('donation-drawer').querySelector('[data-drawer-body]').innerHTML = body;
+      UI.openDrawer('donation-drawer');
+    }
+
+    window.renderPage = function () {
+      const t = UI.t;
+      const f = filters();
+      const fb = UI.filterBar({
+        search: { value: f.query, placeholder: t('donationsAdmin.searchPlaceholder') },
+        selects: [
+          { key: 'type', value: f.type, placeholder: t('donationsAdmin.allTypes'), options: [{ value: 'unica', label: t('donationType.unica') }, { value: 'recorrente', label: t('donationType.recorrente') }] },
+          { key: 'status', value: f.status, placeholder: t('donationsAdmin.allStatuses'), options: [{ value: 'confirmada', label: t('donationStatus.confirmada') }, { value: 'pendente', label: t('donationStatus.pendente') }, { value: 'falha', label: t('donationStatus.falha') }] },
+          { key: 'period', value: f.period, placeholder: t('donationsAdmin.allPeriods'), options: [{ value: '30', label: t('donationsAdmin.last30') }, { value: '90', label: t('donationsAdmin.last90') }, { value: '365', label: t('donationsAdmin.lastYear') }] },
+        ],
+        reset: true,
+      });
+
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({ title: t('donationsAdmin.title'), subtitle: t('donationsAdmin.subtitle') }) +
+        '<div class="mb-5">' + fb + '</div>' +
+        UI.dataTable({ id: 'donations-table', columns: buildColumns(), rows: Query.filterDonations(NGO.get().donations, filters()), pageSize: 10, searchable: false }) +
+        UI.drawer('donation-drawer', { title: t('donationsAdmin.detailTitle') });
+
+      UI.renderTable('donations-table');
+    };
+
+    document.addEventListener('input', function (e) {
+      const s = e.target.closest('[data-filter-search]');
+      if (s) { NGO.setDonationFilters({ query: s.value }); refreshTable(); }
+    });
+    document.addEventListener('change', function (e) {
+      const f = e.target.closest('[data-filter]');
+      if (f) {
+        const key = f.getAttribute('data-filter');
+        NGO.setDonationFilters({ [key]: key === 'period' ? (f.value || 'all') : f.value });
+        refreshTable();
+      }
+    });
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('[data-filter-reset]')) { NGO.resetDonationFilters(); window.renderPage(); return; }
+      const v = e.target.closest('[data-view]');
+      if (v) showDetail(Number(v.getAttribute('data-view')));
+    });
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

@@ -1,0 +1,365 @@
+{
+  "brand": "Instituto Semear",
+  "common": {
+    "donate": "Donar",
+    "donateNow": "Dona ahora",
+    "viewAll": "Ver todo",
+    "search": "Buscar...",
+    "clear": "Limpiar",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "edit": "Editar",
+    "view": "Ver",
+    "back": "Volver",
+    "continue": "Continuar",
+    "next": "Siguiente",
+    "previous": "Anterior",
+    "noResults": "No se encontraron resultados",
+    "theme": "Tema",
+    "required": "Campo obligatorio",
+    "minChars": "Mínimo {{n}} caracteres",
+    "positive": "Ingrese un valor positivo"
+  },
+  "nav": {
+    "campaigns": "Campañas",
+    "transparency": "Transparencia",
+    "about": "Acerca de",
+    "contact": "Contacto",
+    "login": "Entrar",
+    "dashboard": "Panel"
+  },
+  "footer": {
+    "tagline": "Convertimos donaciones en impacto real para comunidades, personas y el planeta. Únete.",
+    "privacy": "Privacidad",
+    "rights": "Todos los derechos reservados.",
+    "docs": "Documentos",
+    "help": "Ayuda"
+  },
+  "causes": {
+    "educacao": "Educación",
+    "saude": "Salud",
+    "meioAmbiente": "Medio Ambiente",
+    "animais": "Animales",
+    "social": "Social"
+  },
+  "campaignStatus": {
+    "ativa": "Activa",
+    "concluida": "Completada",
+    "rascunho": "Borrador"
+  },
+  "donationStatus": {
+    "confirmada": "Confirmada",
+    "pendente": "Pendiente",
+    "falha": "Fallida"
+  },
+  "donationType": {
+    "unica": "Única",
+    "recorrente": "Recurrente"
+  },
+  "projectStatus": {
+    "andamento": "En curso",
+    "planejado": "Planeado",
+    "concluido": "Completado"
+  },
+  "home": {
+    "badge": "Tu donación transforma vidas",
+    "heroTitle": "Pequeños gestos, grandes transformaciones",
+    "heroSubtitle": "Apoya campañas de educación, salud, medio ambiente y asistencia social. Cada donación llega de forma transparente a quien más lo necesita.",
+    "exploreCampaigns": "Ver campañas",
+    "totalRaised": "Recaudado hasta hoy",
+    "impact": {
+      "raised": "Recaudado",
+      "donors": "Donantes",
+      "campaigns": "Campañas",
+      "projects": "Proyectos activos"
+    },
+    "featuredTitle": "Campañas destacadas",
+    "featuredSubtitle": "Elige una causa y sé parte del cambio.",
+    "howTitle": "Cómo ayudar",
+    "how": {
+      "choose": { "title": "Elige una causa", "text": "Explora las campañas y encuentra la causa que toca tu corazón." },
+      "donate": { "title": "Haz tu donación", "text": "Dona una vez o conviértete en donante recurrente en pocos clics." },
+      "transform": { "title": "Sigue el impacto", "text": "Recibe informes transparentes sobre el uso de cada recurso." }
+    },
+    "testimonialsTitle": "Quiénes confían en nosotros",
+    "testimonials": {
+      "t1": "Donar mensualmente a la educación me da la certeza de sembrar un futuro mejor.",
+      "t2": "Como voluntario, veo de cerca cómo cada animal rescatado tiene una nueva oportunidad.",
+      "t3": "La canasta solidaria llegó justo a tiempo para mi familia. Gratitud eterna."
+    },
+    "ctaTitle": "¿Listo para marcar la diferencia?",
+    "ctaSubtitle": "Tu aporte, de cualquier monto, ayuda a mantener vivos nuestros proyectos."
+  },
+  "campaigns": {
+    "title": "Campañas",
+    "subtitle": "Conoce las causas que estamos apoyando y contribuye.",
+    "searchPlaceholder": "Buscar campaña...",
+    "allCauses": "Todas",
+    "emptyTitle": "No se encontraron campañas",
+    "emptyDesc": "Intenta ajustar la búsqueda o el filtro de causa."
+  },
+  "campaign": {
+    "ofGoal": "de {{goal}}",
+    "percentRaised": "{{pct}}% de la meta",
+    "donorsCount": "{{count}} donantes",
+    "deadline": "Hasta {{date}}",
+    "aboutTitle": "Sobre la campaña",
+    "placeholderText": "Los recursos recaudados se destinarán íntegramente a las acciones descritas, con rendición de cuentas pública y recibo por cada donación.",
+    "recentDonors": "Donantes recientes",
+    "noDonors": "Sé el primero en donar a esta campaña.",
+    "supportTitle": "Apoya esta campaña",
+    "donateAmount": "Donar {{amount}}",
+    "closed": "Campaña cerrada",
+    "notFound": "Campaña no encontrada",
+    "notFoundDesc": "La campaña que buscas puede haberse cerrado o eliminado."
+  },
+  "donate": {
+    "title": "Haz tu donación",
+    "subtitle": "Elige el monto y la forma de contribución. Toma menos de un minuto.",
+    "steps": { "amount": "Monto", "data": "Tus datos", "payment": "Pago" },
+    "selectCampaign": "Campaña",
+    "generalFund": "Fondo general del Instituto",
+    "chooseAmount": "Elige un monto",
+    "customAmount": "Otro monto",
+    "customPlaceholder": "Ingresa un monto",
+    "frequency": "Frecuencia",
+    "unica": "Única",
+    "recorrente": "Mensual",
+    "recurringHint": "Donación mensual recurrente. Puedes cancelar cuando quieras.",
+    "yourData": "Tus datos",
+    "name": "Nombre completo",
+    "email": "Correo",
+    "cpf": "Documento",
+    "payment": "Forma de pago",
+    "methods": { "card": "Tarjeta", "pix": "PIX", "boleto": "Recibo" },
+    "cardNumber": "Número de tarjeta",
+    "cardName": "Nombre en la tarjeta",
+    "cardExpiry": "Vencimiento",
+    "cardCvv": "CVV",
+    "pixInfo": "Tras confirmar, recibirás un código QR PIX para completar la donación.",
+    "boletoInfo": "El recibo se generará y se enviará a tu correo.",
+    "summary": "Resumen de la donación",
+    "confirmDonation": "Confirmar donación",
+    "thankYou": "Donación confirmada. ¡Gracias!",
+    "confirmTitle": "¡Donación confirmada!",
+    "confirmText": "Recibimos tu donación {{recurrence}} de {{amount}}. Marcarás la diferencia en muchas vidas.",
+    "confirmCampaign": "Campaña: {{campaign}}",
+    "validation": {
+      "required": "Campo obligatorio",
+      "min": "Mínimo 3 caracteres",
+      "email": "Correo inválido",
+      "card": "Número de tarjeta inválido",
+      "cvv": "CVV inválido"
+    }
+  },
+  "transparency": {
+    "badge": "Compromiso con la claridad",
+    "title": "Transparencia",
+    "subtitle": "Cada moneda donada se registra y rendimos cuentas de todo. Mira a dónde van los recursos.",
+    "useTitle": "Uso de los recursos",
+    "useSubtitle": "Cómo aplicamos cada $100 donados.",
+    "use": { "programs": "Programas y proyectos", "operations": "Costos operativos", "fundraising": "Captación" },
+    "byCauseTitle": "Recaudación por causa",
+    "byCauseSubtitle": "Un total de {{total}} distribuidos entre las causas.",
+    "evolutionTitle": "Evolución de la recaudación",
+    "raised": "Recaudado",
+    "reportsTitle": "Informes y documentos",
+    "reports": {
+      "annual2025": "Informe Anual 2025",
+      "financial2025": "Estados Financieros 2025",
+      "impact2025": "Informe de Impacto 2025",
+      "bylaws": "Estatuto Social"
+    }
+  },
+  "about": {
+    "title": "Sobre el Instituto",
+    "lead": "Somos una organización sin fines de lucro que conecta donantes con causas de impacto real desde 2014.",
+    "missionTitle": "Nuestra misión",
+    "missionText": "Movilizar recursos y personas para promover educación, salud, protección animal y justicia social de forma transparente y eficaz.",
+    "visionTitle": "Nuestra visión",
+    "visionText": "Un mundo donde toda comunidad tenga acceso a oportunidades dignas y sostenibles.",
+    "valuesTitle": "Nuestros valores",
+    "values": {
+      "transparency": { "title": "Transparencia", "text": "Rendimos cuentas de cada recurso recibido." },
+      "solidarity": { "title": "Solidaridad", "text": "Creemos en la fuerza de la acción colectiva." },
+      "impact": { "title": "Impacto", "text": "Medimos resultados, no solo intenciones." },
+      "community": { "title": "Comunidad", "text": "Trabajamos junto a quienes atendemos." }
+    },
+    "teamTitle": "Quiénes lo hacen posible",
+    "roles": { "director": "Directora Ejecutiva", "programs": "Coord. de Programas", "finance": "Finanzas", "volunteers": "Voluntariado" },
+    "ctaTitle": "Sé parte de esta historia",
+    "ctaText": "Dona, sé voluntario o difunde nuestras campañas."
+  },
+  "contact": {
+    "title": "Contáctanos",
+    "subtitle": "¿Dudas, quieres ser socio o voluntario? Envíanos un mensaje.",
+    "email": "Correo",
+    "phone": "Teléfono",
+    "address": "Dirección",
+    "name": "Nombre",
+    "emailLabel": "Correo",
+    "subject": "Asunto",
+    "message": "Mensaje",
+    "send": "Enviar mensaje",
+    "sent": "Mensaje enviado",
+    "success": "¡Mensaje enviado con éxito!"
+  },
+  "auth": {
+    "loginTitle": "Accede al panel",
+    "loginSubtitle": "Entra para gestionar campañas y donaciones.",
+    "registerTitle": "Crear cuenta",
+    "registerSubtitle": "Registra tu organización en pocos pasos.",
+    "email": "Correo",
+    "password": "Contraseña",
+    "name": "Nombre",
+    "remember": "Recordarme",
+    "forgot": "¿Olvidaste la contraseña?",
+    "loginCta": "Entrar",
+    "loggingIn": "Entrando...",
+    "registerCta": "Crear cuenta",
+    "loginSuccess": "¡Bienvenido de nuevo!",
+    "registerSuccess": "¡Cuenta creada con éxito!",
+    "loginError": "Correo o contraseña inválidos.",
+    "noAccount": "¿Aún no tienes cuenta?",
+    "hasAccount": "¿Ya tienes una cuenta?",
+    "demoTitle": "Cuenta demostración",
+    "demoHint": "Cualquier correo y contraseña también funcionan."
+  },
+  "appNav": {
+    "main": "Principal",
+    "community": "Comunidad",
+    "system": "Sistema",
+    "dashboard": "Panel",
+    "campaigns": "Campañas",
+    "donations": "Donaciones",
+    "donors": "Donantes",
+    "projects": "Proyectos",
+    "settings": "Configuración",
+    "logout": "Salir",
+    "collapse": "Contraer",
+    "notifications": "Notificaciones",
+    "searchPlaceholder": "Buscar...",
+    "ctaTitle": "Aumenta el impacto",
+    "ctaDesc": "Crea una nueva campaña",
+    "ctaAction": "Nueva campaña"
+  },
+  "notifications": {
+    "newDonation": "Nueva donación de {{name}}",
+    "goalReached": "Meta alcanzada: {{name}}",
+    "newRecurring": "{{name}} se volvió donante recurrente"
+  },
+  "dashboard": {
+    "title": "Panel",
+    "welcome": "Hola, {{name}}. Aquí está tu panorama de impacto.",
+    "kpis": {
+      "monthRaised": "Recaudado en el mes",
+      "activeDonors": "Donantes activos",
+      "recurring": "Donaciones recurrentes",
+      "goal": "Meta alcanzada"
+    },
+    "raisedTitle": "Recaudación por período",
+    "raised": "Recaudado",
+    "byCauseTitle": "Por causa",
+    "activeCampaigns": "Campañas activas",
+    "recentDonations": "Donaciones recientes"
+  },
+  "campaignsAdmin": {
+    "title": "Campañas",
+    "subtitle": "Crea, edita y sigue el progreso de tus campañas.",
+    "new": "Nueva campaña",
+    "editTitle": "Editar campaña",
+    "created": "¡Campaña creada con éxito!",
+    "updated": "¡Campaña actualizada!",
+    "columns": { "title": "Campaña", "progress": "Progreso", "donors": "Donantes", "status": "Estado" },
+    "form": {
+      "title": "Título",
+      "cause": "Causa",
+      "goal": "Meta ($)",
+      "deadline": "Plazo",
+      "status": "Estado",
+      "description": "Descripción"
+    }
+  },
+  "donationsAdmin": {
+    "title": "Donaciones",
+    "subtitle": "Sigue todas las contribuciones recibidas.",
+    "searchPlaceholder": "Buscar por donante o campaña...",
+    "allTypes": "Todos los tipos",
+    "allStatuses": "Todos los estados",
+    "allPeriods": "Todo el período",
+    "last30": "Últimos 30 días",
+    "last90": "Últimos 90 días",
+    "lastYear": "Último año",
+    "method": "Método",
+    "detailTitle": "Detalle de la donación",
+    "columns": { "donor": "Donante", "campaign": "Campaña", "type": "Tipo", "amount": "Monto", "date": "Fecha", "status": "Estado" }
+  },
+  "donors": {
+    "recurring": "Recurrente",
+    "recurringDonor": "Donante recurrente",
+    "since": "Desde {{date}}",
+    "donationsCount": "{{count}} donaciones"
+  },
+  "donorsAdmin": {
+    "title": "Donantes",
+    "subtitle": "Conoce a quienes apoyan tu organización.",
+    "searchPlaceholder": "Buscar donante...",
+    "oneTime": "Puntual",
+    "detailTitle": "Ficha del donante",
+    "history": "Historial de donaciones",
+    "noHistory": "No hay donaciones registradas.",
+    "columns": { "name": "Nombre", "total": "Total donado", "donations": "Donaciones", "recurring": "Recurrencia", "since": "Desde" }
+  },
+  "projects": {
+    "progress": "Progreso",
+    "budget": "Presupuesto",
+    "spent": "Gastado",
+    "volunteersCount": "{{count}} voluntarios"
+  },
+  "projectsAdmin": {
+    "title": "Proyectos",
+    "subtitle": "Gestiona proyectos, presupuestos y equipo de voluntarios.",
+    "new": "Nuevo proyecto",
+    "created": "¡Proyecto creado con éxito!",
+    "volunteersTitle": "Voluntarios",
+    "volunteersSubtitle": "Personas que dedican tiempo a nuestras causas.",
+    "form": { "name": "Nombre", "cause": "Causa", "budget": "Presupuesto ($)", "status": "Estado", "description": "Descripción" }
+  },
+  "volunteers": {
+    "availability": { "integral": "Completo", "parcial": "Parcial", "eventual": "Ocasional" },
+    "hours": "{{count}}h/semana"
+  },
+  "settings": {
+    "title": "Configuración",
+    "subtitle": "Gestiona tu perfil, la organización y las preferencias.",
+    "saved": "¡Cambios guardados!",
+    "changePhoto": "Cambiar foto",
+    "name": "Nombre",
+    "email": "Correo",
+    "darkMode": "Modo oscuro",
+    "darkModeDesc": "Usa el tema oscuro en el panel.",
+    "orgName": "Nombre de la organización",
+    "cnpj": "Identificación fiscal",
+    "autoReceipt": "Recibo automático",
+    "autoReceiptDesc": "Enviar recibo por correo en cada donación.",
+    "receiptFooter": "Texto del pie del recibo",
+    "tabs": { "profile": "Perfil", "org": "ONG", "receipts": "Recibos", "notifications": "Notificaciones" },
+    "notif": {
+      "donation": "Avisar en cada nueva donación",
+      "goal": "Avisar cuando se alcance una meta",
+      "report": "Resumen semanal por correo"
+    }
+  },
+  "notFound": {
+    "title": "Página no encontrada",
+    "desc": "La página que buscas no existe o fue movida.",
+    "home": "Volver al inicio"
+  },
+  "cookie": {
+    "title": "Usamos cookies",
+    "desc": "Usamos cookies para mejorar tu experiencia.",
+    "policy": "Política de privacidad",
+    "accept": "Aceptar",
+    "decline": "Rechazar"
+  }
+}

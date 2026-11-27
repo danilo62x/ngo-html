@@ -1,0 +1,365 @@
+{
+  "brand": "Semear Institute",
+  "common": {
+    "donate": "Donate",
+    "donateNow": "Donate now",
+    "viewAll": "View all",
+    "search": "Search...",
+    "clear": "Clear",
+    "save": "Save",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "view": "View",
+    "back": "Back",
+    "continue": "Continue",
+    "next": "Next",
+    "previous": "Previous",
+    "noResults": "No results found",
+    "theme": "Theme",
+    "required": "Required field",
+    "minChars": "Minimum {{n}} characters",
+    "positive": "Enter a positive value"
+  },
+  "nav": {
+    "campaigns": "Campaigns",
+    "transparency": "Transparency",
+    "about": "About",
+    "contact": "Contact",
+    "login": "Sign in",
+    "dashboard": "Dashboard"
+  },
+  "footer": {
+    "tagline": "We turn donations into real impact for communities, people and the planet. Join us.",
+    "privacy": "Privacy",
+    "rights": "All rights reserved.",
+    "docs": "Documents",
+    "help": "Help"
+  },
+  "causes": {
+    "educacao": "Education",
+    "saude": "Health",
+    "meioAmbiente": "Environment",
+    "animais": "Animals",
+    "social": "Social"
+  },
+  "campaignStatus": {
+    "ativa": "Active",
+    "concluida": "Completed",
+    "rascunho": "Draft"
+  },
+  "donationStatus": {
+    "confirmada": "Confirmed",
+    "pendente": "Pending",
+    "falha": "Failed"
+  },
+  "donationType": {
+    "unica": "One-time",
+    "recorrente": "Recurring"
+  },
+  "projectStatus": {
+    "andamento": "In progress",
+    "planejado": "Planned",
+    "concluido": "Completed"
+  },
+  "home": {
+    "badge": "Your donation transforms lives",
+    "heroTitle": "Small gestures, great transformations",
+    "heroSubtitle": "Support education, health, environment and social welfare campaigns. Every donation reaches those who need it most, transparently.",
+    "exploreCampaigns": "View campaigns",
+    "totalRaised": "Raised to date",
+    "impact": {
+      "raised": "Raised",
+      "donors": "Donors",
+      "campaigns": "Campaigns",
+      "projects": "Active projects"
+    },
+    "featuredTitle": "Featured campaigns",
+    "featuredSubtitle": "Pick a cause and be part of the change.",
+    "howTitle": "How to help",
+    "how": {
+      "choose": { "title": "Choose a cause", "text": "Browse the campaigns and find the cause that touches your heart." },
+      "donate": { "title": "Make your donation", "text": "Give once or become a recurring donor in just a few clicks." },
+      "transform": { "title": "Follow the impact", "text": "Receive transparent reports on how every resource is used." }
+    },
+    "testimonialsTitle": "Who trusts us",
+    "testimonials": {
+      "t1": "Giving monthly to education makes me sure I'm planting a better future.",
+      "t2": "As a volunteer, I see up close every rescued animal get a new chance.",
+      "t3": "The food basket arrived just in time for my family. Forever grateful."
+    },
+    "ctaTitle": "Ready to make a difference?",
+    "ctaSubtitle": "Your contribution, of any amount, helps keep our projects alive."
+  },
+  "campaigns": {
+    "title": "Campaigns",
+    "subtitle": "Discover the causes we are supporting and contribute.",
+    "searchPlaceholder": "Search campaign...",
+    "allCauses": "All",
+    "emptyTitle": "No campaigns found",
+    "emptyDesc": "Try adjusting your search or cause filter."
+  },
+  "campaign": {
+    "ofGoal": "of {{goal}}",
+    "percentRaised": "{{pct}}% of goal",
+    "donorsCount": "{{count}} donors",
+    "deadline": "Until {{date}}",
+    "aboutTitle": "About the campaign",
+    "placeholderText": "The funds raised will be fully applied to the described actions, with public accountability and a receipt for every donation made.",
+    "recentDonors": "Recent donors",
+    "noDonors": "Be the first to donate to this campaign.",
+    "supportTitle": "Support this campaign",
+    "donateAmount": "Donate {{amount}}",
+    "closed": "Campaign closed",
+    "notFound": "Campaign not found",
+    "notFoundDesc": "The campaign you are looking for may have been closed or removed."
+  },
+  "donate": {
+    "title": "Make your donation",
+    "subtitle": "Choose the amount and how you want to contribute. It takes less than a minute.",
+    "steps": { "amount": "Amount", "data": "Your data", "payment": "Payment" },
+    "selectCampaign": "Campaign",
+    "generalFund": "Institute general fund",
+    "chooseAmount": "Choose an amount",
+    "customAmount": "Other amount",
+    "customPlaceholder": "Enter an amount",
+    "frequency": "Frequency",
+    "unica": "One-time",
+    "recorrente": "Monthly",
+    "recurringHint": "Recurring monthly donation. You can cancel anytime.",
+    "yourData": "Your data",
+    "name": "Full name",
+    "email": "Email",
+    "cpf": "Tax ID",
+    "payment": "Payment method",
+    "methods": { "card": "Card", "pix": "PIX", "boleto": "Bank slip" },
+    "cardNumber": "Card number",
+    "cardName": "Name on card",
+    "cardExpiry": "Expiry",
+    "cardCvv": "CVV",
+    "pixInfo": "After confirming, you will receive a PIX QR Code to complete the donation.",
+    "boletoInfo": "The bank slip will be generated and sent to your email.",
+    "summary": "Donation summary",
+    "confirmDonation": "Confirm donation",
+    "thankYou": "Donation confirmed. Thank you!",
+    "confirmTitle": "Donation confirmed!",
+    "confirmText": "We received your {{recurrence}} donation of {{amount}}. You will make a difference in many lives.",
+    "confirmCampaign": "Campaign: {{campaign}}",
+    "validation": {
+      "required": "Required field",
+      "min": "Minimum 3 characters",
+      "email": "Invalid email",
+      "card": "Invalid card number",
+      "cvv": "Invalid CVV"
+    }
+  },
+  "transparency": {
+    "badge": "Committed to clarity",
+    "title": "Transparency",
+    "subtitle": "Every donated coin is recorded and we account for everything. See where the funds go.",
+    "useTitle": "Use of funds",
+    "useSubtitle": "How we apply every $100 donated.",
+    "use": { "programs": "Programs and projects", "operations": "Operating costs", "fundraising": "Fundraising" },
+    "byCauseTitle": "Raised by cause",
+    "byCauseSubtitle": "A total of {{total}} distributed across causes.",
+    "evolutionTitle": "Fundraising evolution",
+    "raised": "Raised",
+    "reportsTitle": "Reports and documents",
+    "reports": {
+      "annual2025": "Annual Report 2025",
+      "financial2025": "Financial Statements 2025",
+      "impact2025": "Impact Report 2025",
+      "bylaws": "Bylaws"
+    }
+  },
+  "about": {
+    "title": "About the Institute",
+    "lead": "We are a nonprofit connecting donors to causes with real impact since 2014.",
+    "missionTitle": "Our mission",
+    "missionText": "Mobilize resources and people to promote education, health, animal protection and social justice transparently and effectively.",
+    "visionTitle": "Our vision",
+    "visionText": "A world where every community has access to dignified and sustainable opportunities.",
+    "valuesTitle": "Our values",
+    "values": {
+      "transparency": { "title": "Transparency", "text": "We account for every resource received." },
+      "solidarity": { "title": "Solidarity", "text": "We believe in the power of collective action." },
+      "impact": { "title": "Impact", "text": "We measure results, not just intentions." },
+      "community": { "title": "Community", "text": "We work side by side with those we serve." }
+    },
+    "teamTitle": "Who makes it happen",
+    "roles": { "director": "Executive Director", "programs": "Programs Coordinator", "finance": "Finance", "volunteers": "Volunteering" },
+    "ctaTitle": "Be part of this story",
+    "ctaText": "Donate, volunteer or share our campaigns."
+  },
+  "contact": {
+    "title": "Get in touch",
+    "subtitle": "Questions, want to partner or volunteer? Send us a message.",
+    "email": "Email",
+    "phone": "Phone",
+    "address": "Address",
+    "name": "Name",
+    "emailLabel": "Email",
+    "subject": "Subject",
+    "message": "Message",
+    "send": "Send message",
+    "sent": "Message sent",
+    "success": "Message sent successfully!"
+  },
+  "auth": {
+    "loginTitle": "Access the dashboard",
+    "loginSubtitle": "Sign in to manage campaigns and donations.",
+    "registerTitle": "Create account",
+    "registerSubtitle": "Register your organization in a few steps.",
+    "email": "Email",
+    "password": "Password",
+    "name": "Name",
+    "remember": "Remember me",
+    "forgot": "Forgot password?",
+    "loginCta": "Sign in",
+    "loggingIn": "Signing in...",
+    "registerCta": "Create account",
+    "loginSuccess": "Welcome back!",
+    "registerSuccess": "Account created successfully!",
+    "loginError": "Invalid email or password.",
+    "noAccount": "Don't have an account?",
+    "hasAccount": "Already have an account?",
+    "demoTitle": "Demo account",
+    "demoHint": "Any email and password also work."
+  },
+  "appNav": {
+    "main": "Main",
+    "community": "Community",
+    "system": "System",
+    "dashboard": "Dashboard",
+    "campaigns": "Campaigns",
+    "donations": "Donations",
+    "donors": "Donors",
+    "projects": "Projects",
+    "settings": "Settings",
+    "logout": "Sign out",
+    "collapse": "Collapse",
+    "notifications": "Notifications",
+    "searchPlaceholder": "Search...",
+    "ctaTitle": "Boost your impact",
+    "ctaDesc": "Create a new campaign",
+    "ctaAction": "New campaign"
+  },
+  "notifications": {
+    "newDonation": "New donation from {{name}}",
+    "goalReached": "Goal reached: {{name}}",
+    "newRecurring": "{{name}} became a recurring donor"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "welcome": "Hi, {{name}}. Here's your impact overview.",
+    "kpis": {
+      "monthRaised": "Raised this month",
+      "activeDonors": "Active donors",
+      "recurring": "Recurring donations",
+      "goal": "Goal reached"
+    },
+    "raisedTitle": "Raised over period",
+    "raised": "Raised",
+    "byCauseTitle": "By cause",
+    "activeCampaigns": "Active campaigns",
+    "recentDonations": "Recent donations"
+  },
+  "campaignsAdmin": {
+    "title": "Campaigns",
+    "subtitle": "Create, edit and track the progress of your campaigns.",
+    "new": "New campaign",
+    "editTitle": "Edit campaign",
+    "created": "Campaign created successfully!",
+    "updated": "Campaign updated!",
+    "columns": { "title": "Campaign", "progress": "Progress", "donors": "Donors", "status": "Status" },
+    "form": {
+      "title": "Title",
+      "cause": "Cause",
+      "goal": "Goal ($)",
+      "deadline": "Deadline",
+      "status": "Status",
+      "description": "Description"
+    }
+  },
+  "donationsAdmin": {
+    "title": "Donations",
+    "subtitle": "Track all contributions received.",
+    "searchPlaceholder": "Search by donor or campaign...",
+    "allTypes": "All types",
+    "allStatuses": "All statuses",
+    "allPeriods": "All time",
+    "last30": "Last 30 days",
+    "last90": "Last 90 days",
+    "lastYear": "Last year",
+    "method": "Method",
+    "detailTitle": "Donation detail",
+    "columns": { "donor": "Donor", "campaign": "Campaign", "type": "Type", "amount": "Amount", "date": "Date", "status": "Status" }
+  },
+  "donors": {
+    "recurring": "Recurring",
+    "recurringDonor": "Recurring donor",
+    "since": "Since {{date}}",
+    "donationsCount": "{{count}} donations"
+  },
+  "donorsAdmin": {
+    "title": "Donors",
+    "subtitle": "Get to know who supports your organization.",
+    "searchPlaceholder": "Search donor...",
+    "oneTime": "One-time",
+    "detailTitle": "Donor profile",
+    "history": "Donation history",
+    "noHistory": "No donations recorded.",
+    "columns": { "name": "Name", "total": "Total donated", "donations": "Donations", "recurring": "Recurrence", "since": "Since" }
+  },
+  "projects": {
+    "progress": "Progress",
+    "budget": "Budget",
+    "spent": "Spent",
+    "volunteersCount": "{{count}} volunteers"
+  },
+  "projectsAdmin": {
+    "title": "Projects",
+    "subtitle": "Manage projects, budgets and your volunteer team.",
+    "new": "New project",
+    "created": "Project created successfully!",
+    "volunteersTitle": "Volunteers",
+    "volunteersSubtitle": "People who dedicate time to our causes.",
+    "form": { "name": "Name", "cause": "Cause", "budget": "Budget ($)", "status": "Status", "description": "Description" }
+  },
+  "volunteers": {
+    "availability": { "integral": "Full-time", "parcial": "Part-time", "eventual": "Occasional" },
+    "hours": "{{count}}h/week"
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Manage your profile, organization and preferences.",
+    "saved": "Changes saved!",
+    "changePhoto": "Change photo",
+    "name": "Name",
+    "email": "Email",
+    "darkMode": "Dark mode",
+    "darkModeDesc": "Use the dark theme in the dashboard.",
+    "orgName": "Organization name",
+    "cnpj": "Tax ID",
+    "autoReceipt": "Automatic receipt",
+    "autoReceiptDesc": "Email a receipt for every donation.",
+    "receiptFooter": "Receipt footer text",
+    "tabs": { "profile": "Profile", "org": "NGO", "receipts": "Receipts", "notifications": "Notifications" },
+    "notif": {
+      "donation": "Notify on every new donation",
+      "goal": "Notify when a goal is reached",
+      "report": "Weekly summary by email"
+    }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "desc": "The page you are looking for does not exist or was moved.",
+    "home": "Back to home"
+  },
+  "cookie": {
+    "title": "We use cookies",
+    "desc": "We use cookies to improve your experience.",
+    "policy": "Privacy policy",
+    "accept": "Accept",
+    "decline": "Decline"
+  }
+}

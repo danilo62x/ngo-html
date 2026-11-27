@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>ONG — Doações &amp; Campanhas</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/ngo.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app" data-guard="true">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    let activeTab = 0;
+    const inputClass = 'focus-ring h-11 w-full rounded-lg border border-themed bg-transparent px-3.5 text-sm text-body';
+    let form = {};
+
+    function fieldRow(label, name, value, type) {
+      return '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + label + '</label><input data-set="' + name + '" type="' + (type || 'text') + '" value="' + value + '" class="' + inputClass + '"/></div>';
+    }
+    function toggleRow(title, desc, name, checked) {
+      const t = UI.t;
+      return '<div class="flex items-center justify-between rounded-lg border border-themed p-4"><div><p class="text-sm font-medium text-heading">' + title + '</p>' +
+        (desc ? '<p class="text-xs text-muted">' + desc + '</p>' : '') + '</div>' + UI.switchToggle(checked, 'data-toggle="' + name + '"') + '</div>';
+    }
+
+    function tabContent(i) {
+      const t = UI.t;
+      const user = Auth.getUser() || {};
+      if (i === 0) {
+        return '<div class="max-w-xl space-y-5"><div class="flex items-center gap-4">' + UI.avatar(form.name || user.name, 'xl') +
+          '<button type="button" class="rounded-lg border border-themed px-4 py-2 text-sm font-medium text-body hover:bg-gray-50 dark:hover:bg-gray-800">' + t('settings.changePhoto') + '</button></div>' +
+          fieldRow(t('settings.name'), 'name', form.name != null ? form.name : (user.name || '')) +
+          fieldRow(t('settings.email'), 'email', form.email != null ? form.email : (user.email || ''), 'email') +
+          toggleRow(t('settings.darkMode'), t('settings.darkModeDesc'), 'darkMode', UIState.get().darkMode) +
+          '<button type="button" data-save="profile" class="h-10 rounded-lg bg-brand-500 px-5 text-sm font-medium text-white transition hover:bg-brand-600">' + t('common.save') + '</button></div>';
+      }
+      if (i === 1) {
+        return '<div class="max-w-xl space-y-5">' +
+          fieldRow(t('settings.orgName'), 'org', form.org != null ? form.org : (user.org || 'Instituto Semear')) +
+          fieldRow(t('settings.cnpj'), 'cnpj', form.cnpj != null ? form.cnpj : '12.345.678/0001-90') +
+          '<button type="button" data-save="org" class="h-10 rounded-lg bg-brand-500 px-5 text-sm font-medium text-white transition hover:bg-brand-600">' + t('common.save') + '</button></div>';
+      }
+      if (i === 2) {
+        return '<div class="max-w-xl space-y-4">' +
+          toggleRow(t('settings.autoReceipt'), t('settings.autoReceiptDesc'), 'autoReceipt', form.autoReceipt != null ? form.autoReceipt : true) +
+          fieldRow(t('settings.receiptFooter'), 'receiptFooter', form.receiptFooter != null ? form.receiptFooter : 'Doação dedutível conforme Lei 9.249/95.') + '</div>';
+      }
+      return '<div class="max-w-xl space-y-3">' +
+        toggleRow(t('settings.notif.donation'), '', 'notifDonation', form.notifDonation != null ? form.notifDonation : true) +
+        toggleRow(t('settings.notif.goal'), '', 'notifGoal', form.notifGoal != null ? form.notifGoal : true) +
+        toggleRow(t('settings.notif.report'), '', 'notifReport', form.notifReport != null ? form.notifReport : false) + '</div>';
+    }
+
+    function tabItems() {
+      const t = UI.t;
+      return [
+        { label: t('settings.tabs.profile'), icon: 'user', content: tabContent(0) },
+        { label: t('settings.tabs.org'), icon: 'briefcase', content: tabContent(1) },
+        { label: t('settings.tabs.receipts'), icon: 'file-text', content: tabContent(2) },
+        { label: t('settings.tabs.notifications'), icon: 'bell', content: tabContent(3) },
+      ];
+    }
+
+    window.renderPage = function () {
+      const t = UI.t;
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({ title: t('settings.title'), subtitle: t('settings.subtitle') }) +
+        '<div class="surface-card rounded-2xl border p-6">' + UI.tabs(tabItems(), activeTab) + '</div>';
+    };
+
+    // Tab switcher hook used by layout.js delegation.
+    window.onTabChange = function (i) {
+      activeTab = i;
+      window.renderPage();
+    };
+
+    document.addEventListener('input', function (e) {
+      const set = e.target.closest('[data-set]');
+      if (set) form[set.getAttribute('data-set')] = set.value;
+    });
+    document.addEventListener('click', function (e) {
+      const tg = e.target.closest('[data-toggle]');
+      if (tg) {
+        const name = tg.getAttribute('data-toggle');
+        const checked = tg.getAttribute('aria-checked') !== 'true';
+        if (name === 'darkMode') { UIState.setDarkMode(checked); }
+        else { form[name] = checked; }
+        window.renderPage();
+        return;
+      }
+      const save = e.target.closest('[data-save]');
+      if (save) {
+        const kind = save.getAttribute('data-save');
+        if (kind === 'profile') Auth.updateProfile({ name: form.name, email: form.email });
+        UI.notify(UI.t('settings.saved'), 'success');
+      }
+    });
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

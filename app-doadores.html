@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>ONG — Doações &amp; Campanhas</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/ngo.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app" data-guard="true">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    let query = '';
+
+    function buildColumns() {
+      const t = UI.t, icon = UI.icon;
+      return [
+        { key: 'name', header: t('donorsAdmin.columns.name'), render: (d) => '<div class="flex items-center gap-3">' + UI.avatar({ src: d.avatar, name: d.name, size: 'sm' }) + '<div><p class="font-medium text-heading">' + d.name + '</p><p class="text-xs text-muted">' + d.email + '</p></div></div>' },
+        { key: 'totalDonated', header: t('donorsAdmin.columns.total'), render: (d) => '<span class="font-semibold text-heading">' + UI.fmt(d.totalDonated) + '</span>' },
+        { key: 'donationCount', header: t('donorsAdmin.columns.donations'), render: (d) => '<span class="text-body">' + d.donationCount + '</span>' },
+        { key: 'recurring', header: t('donorsAdmin.columns.recurring'), render: (d) => d.recurring ? UI.badge(t('donors.recurring'), 'brand', { icon: 'repeat' }) : UI.badge(t('donorsAdmin.oneTime'), 'gray') },
+        { key: 'since', header: t('donorsAdmin.columns.since'), render: (d) => '<span class="text-muted">' + UI.fmtDate(d.since) + '</span>' },
+        { key: 'actions', header: '', sortable: false, render: (d) => '<div class="flex justify-end"><button type="button" data-view="' + d.id + '" class="flex h-8 w-8 items-center justify-center rounded-lg border border-themed text-muted hover:text-brand-500" aria-label="' + t('common.view') + '">' + icon('eye', { size: 15 }) + '</button></div>' },
+      ];
+    }
+
+    function refreshTable() {
+      UI.dataTable({ id: 'donors-table', columns: buildColumns(), rows: Query.searchDonors(NGO.get().donors, query), pageSize: 10, searchable: false });
+      UI.renderTable('donors-table');
+    }
+
+    function showDetail(id) {
+      const t = UI.t, st = NGO.get();
+      const d = st.donors.find((x) => x.id === id);
+      if (!d) return;
+      const history = Query.donationsByDonor(st.donations, d.id);
+      const histHtml = history.length === 0
+        ? '<p class="py-4 text-sm text-muted">' + t('donorsAdmin.noHistory') + '</p>'
+        : history.map((x) => UI.donationRow(x)).join('');
+      const body =
+        '<div class="space-y-6"><div class="flex items-center gap-4">' + UI.avatar({ src: d.avatar, name: d.name, size: 'xl' }) +
+        '<div class="min-w-0"><p class="truncate font-semibold text-heading">' + d.name + '</p><p class="truncate text-sm text-muted">' + d.email + '</p><p class="text-sm text-muted">' + d.phone + '</p></div></div>' +
+        '<div class="grid grid-cols-2 gap-3"><div class="rounded-xl border border-themed p-4"><p class="text-xs text-muted">' + t('donorsAdmin.columns.total') + '</p><p class="mt-1 text-lg font-bold text-brand-600 dark:text-brand-400">' + UI.fmt(d.totalDonated) + '</p></div>' +
+        '<div class="rounded-xl border border-themed p-4"><p class="text-xs text-muted">' + t('donorsAdmin.columns.donations') + '</p><p class="mt-1 text-lg font-bold text-heading">' + d.donationCount + '</p></div></div>' +
+        (d.recurring ? UI.badge(t('donors.recurringDonor'), 'brand', { icon: 'repeat' }) : '') +
+        '<div><h3 class="text-sm font-semibold text-heading">' + t('donorsAdmin.history') + '</h3><div class="mt-2 divide-y divide-themed">' + histHtml + '</div></div></div>';
+      document.getElementById('donor-drawer').querySelector('[data-drawer-body]').innerHTML = body;
+      UI.openDrawer('donor-drawer');
+    }
+
+    window.renderPage = function () {
+      const t = UI.t;
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({ title: t('donorsAdmin.title'), subtitle: t('donorsAdmin.subtitle') }) +
+        '<div class="mb-5">' + UI.filterBar({ search: { value: query, placeholder: t('donorsAdmin.searchPlaceholder') } }) + '</div>' +
+        UI.dataTable({ id: 'donors-table', columns: buildColumns(), rows: Query.searchDonors(NGO.get().donors, query), pageSize: 10, searchable: false }) +
+        UI.drawer('donor-drawer', { title: t('donorsAdmin.detailTitle') });
+
+      UI.renderTable('donors-table');
+    };
+
+    document.addEventListener('input', function (e) {
+      const s = e.target.closest('[data-filter-search]');
+      if (s) { query = s.value; refreshTable(); }
+    });
+    document.addEventListener('click', function (e) {
+      const v = e.target.closest('[data-view]');
+      if (v) showDetail(Number(v.getAttribute('data-view')));
+    });
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

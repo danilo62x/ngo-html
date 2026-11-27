@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>ONG — Doações &amp; Campanhas</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/ngo.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="public">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    let cause = '';
+    let query = '';
+
+    function renderGrid() {
+      const t = UI.t;
+      const st = NGO.get();
+      const visible = Query.filterCampaigns(st.campaigns, { cause: cause, query: query, status: '' }).filter((c) => c.status !== 'rascunho');
+      const grid = document.getElementById('campaign-grid');
+      if (!grid) return;
+      grid.innerHTML = visible.length === 0
+        ? UI.emptyState({ icon: 'target', title: t('campaigns.emptyTitle'), description: t('campaigns.emptyDesc') })
+        : '<div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">' + visible.map((c) => UI.campaignCard(c)).join('') + '</div>';
+    }
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon;
+      const chipCls = (active) => 'inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-medium transition ' + (active ? 'border-brand-500 bg-brand-500 text-white' : 'border-themed text-body hover:border-brand-300');
+      const chips = '<button type="button" data-cause="" class="' + chipCls(cause === '') + '">' + t('campaigns.allCauses') + '</button>' +
+        Data.CAUSES.map((c) => '<button type="button" data-cause="' + c + '" class="' + chipCls(cause === c) + '">' + icon(Data.CAUSE_META[c].icon, { size: 15 }) + t('causes.' + c) + '</button>').join('');
+
+      document.getElementById('tx-main').innerHTML =
+        '<div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">' +
+        '<div class="mx-auto max-w-2xl text-center"><h1 class="text-3xl font-bold text-heading sm:text-4xl">' + t('campaigns.title') + '</h1><p class="mt-3 text-muted">' + t('campaigns.subtitle') + '</p></div>' +
+        '<div class="mx-auto mt-8 max-w-md"><div class="relative"><span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted">' + icon('search', { size: 18 }) + '</span>' +
+        '<input data-search value="' + query + '" placeholder="' + t('campaigns.searchPlaceholder') + '" class="focus-ring h-11 w-full rounded-lg border border-themed bg-transparent pl-11 pr-3 text-sm text-body"/></div></div>' +
+        '<div class="mt-6 flex flex-wrap items-center justify-center gap-2" data-chips>' + chips + '</div>' +
+        '<div class="mt-10" id="campaign-grid"></div></div>';
+
+      renderGrid();
+    };
+
+    document.addEventListener('click', function (e) {
+      const chip = e.target.closest('[data-cause]');
+      if (!chip) return;
+      const c = chip.getAttribute('data-cause');
+      cause = cause === c && c !== '' ? '' : c;
+      window.renderPage();
+    });
+    document.addEventListener('input', function (e) {
+      const s = e.target.closest('[data-search]');
+      if (!s) return;
+      query = s.value;
+      renderGrid();
+    });
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>ONG — Doações &amp; Campanhas</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts@3.49.1/dist/apexcharts.min.js"></script>
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/ngo.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="public">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    let charts = [];
+    const USE_OF_FUNDS = [
+      { key: 'programs', value: 78, color: '#465fff' },
+      { key: 'operations', value: 14, color: '#0ba5ec' },
+      { key: 'fundraising', value: 8, color: '#f79009' },
+    ];
+    const REPORTS = [
+      { key: 'annual2025', size: '2.4 MB' },
+      { key: 'financial2025', size: '1.1 MB' },
+      { key: 'impact2025', size: '3.8 MB' },
+      { key: 'bylaws', size: '320 KB' },
+    ];
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon, lang = UI.lang();
+      const st = NGO.get();
+      const causeData = Query.byCause(st.campaigns);
+      const totalRaised = causeData.reduce((s, c) => s + c.amount, 0);
+
+      const reports = REPORTS.map((r) =>
+        '<a href="#" class="surface-card flex items-center gap-4 rounded-2xl border p-4 transition hover:shadow-theme-md">' +
+        '<span class="flex h-11 w-11 items-center justify-center rounded-xl bg-error-50 text-error-500 dark:bg-error-500/15">' + icon('file-text', { size: 20 }) + '</span>' +
+        '<div class="flex-1"><p class="text-sm font-medium text-heading">' + t('transparency.reports.' + r.key) + '</p><p class="text-xs text-muted">PDF · ' + r.size + '</p></div>' +
+        icon('download', { size: 18, className: 'text-muted' }) + '</a>'
+      ).join('');
+
+      document.getElementById('tx-main').innerHTML =
+        '<div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">' +
+        '<div class="mx-auto max-w-2xl text-center"><span class="inline-flex items-center gap-2 rounded-full bg-success-50 px-3 py-1 text-xs font-medium text-success-700 dark:bg-success-500/15">' + icon('shield-check', { size: 14 }) + t('transparency.badge') + '</span>' +
+        '<h1 class="mt-4 text-3xl font-bold text-heading sm:text-4xl">' + t('transparency.title') + '</h1><p class="mt-3 text-muted">' + t('transparency.subtitle') + '</p></div>' +
+        '<div class="mt-12 grid gap-6 lg:grid-cols-2">' +
+        '<div class="surface-card rounded-2xl border p-6"><h2 class="text-base font-semibold text-heading">' + t('transparency.useTitle') + '</h2><p class="mt-1 text-sm text-muted">' + t('transparency.useSubtitle') + '</p><div class="mt-4" id="chart-use"></div></div>' +
+        '<div class="surface-card rounded-2xl border p-6"><h2 class="text-base font-semibold text-heading">' + t('transparency.byCauseTitle') + '</h2><p class="mt-1 text-sm text-muted">' + t('transparency.byCauseSubtitle', { total: UI.fmt(totalRaised) }) + '</p><div class="mt-4" id="chart-cause"></div></div>' +
+        '</div>' +
+        '<div class="surface-card mt-6 rounded-2xl border p-6"><h2 class="text-base font-semibold text-heading">' + t('transparency.evolutionTitle') + '</h2><div class="mt-4" id="chart-evolution"></div></div>' +
+        '<div class="mt-12"><h2 class="text-xl font-bold text-heading">' + t('transparency.reportsTitle') + '</h2><div class="mt-5 grid gap-4 sm:grid-cols-2">' + reports + '</div></div>' +
+        '</div>';
+
+      renderCharts();
+    };
+
+    function renderCharts() {
+      if (typeof ApexCharts === 'undefined') return;
+      charts.forEach((c) => c.destroy());
+      charts = [];
+      const t = UI.t, lang = UI.lang();
+      const dark = UIState.get().darkMode;
+      const baseText = dark ? '#98a2b3' : '#667085';
+      const common = { chart: { fontFamily: 'Outfit, sans-serif', toolbar: { show: false }, foreColor: baseText }, dataLabels: { enabled: false }, tooltip: { theme: dark ? 'dark' : 'light' } };
+      const causeData = Query.byCause(NGO.get().campaigns);
+      const S = Data.PERIOD_SERIES;
+
+      const useEl = document.getElementById('chart-use');
+      if (useEl) {
+        const c = new ApexCharts(useEl, Object.assign({}, common, {
+          chart: Object.assign({}, common.chart, { type: 'donut', height: 300 }),
+          series: USE_OF_FUNDS.map((u) => u.value),
+          labels: USE_OF_FUNDS.map((u) => t('transparency.use.' + u.key)),
+          colors: USE_OF_FUNDS.map((u) => u.color),
+          legend: { position: 'bottom' },
+          dataLabels: { enabled: true, formatter: (v) => Math.round(Number(v)) + '%' },
+          plotOptions: { pie: { donut: { size: '68%' } } },
+        }));
+        c.render(); charts.push(c);
+      }
+      const causeEl = document.getElementById('chart-cause');
+      if (causeEl) {
+        const c = new ApexCharts(causeEl, Object.assign({}, common, {
+          chart: Object.assign({}, common.chart, { type: 'donut', height: 300 }),
+          series: causeData.map((c) => c.amount),
+          labels: causeData.map((c) => t('causes.' + c.cause)),
+          colors: causeData.map((c) => Data.CAUSE_META[c.cause].color),
+          legend: { position: 'bottom' },
+          plotOptions: { pie: { donut: { size: '68%' } } },
+          tooltip: Object.assign({}, common.tooltip, { y: { formatter: (v) => UI.fmt(v) } }),
+        }));
+        c.render(); charts.push(c);
+      }
+      const evEl = document.getElementById('chart-evolution');
+      if (evEl) {
+        const c = new ApexCharts(evEl, Object.assign({}, common, {
+          chart: Object.assign({}, common.chart, { type: 'area', height: 300 }),
+          series: [{ name: t('transparency.raised'), data: S.raised }],
+          xaxis: { categories: S.categories },
+          yaxis: { labels: { formatter: (v) => UI.fmtCompact(v) } },
+          stroke: { curve: 'smooth', width: 2 },
+          fill: { type: 'gradient', gradient: { opacityFrom: 0.4, opacityTo: 0.05 } },
+          colors: ['#465fff'],
+        }));
+        c.render(); charts.push(c);
+      }
+    }
+
+    window.onThemeChange = renderCharts;
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

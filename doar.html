@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>ONG — Doações &amp; Campanhas</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/ngo.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="public">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const STEPS = ['amount', 'data', 'payment', 'done'];
+    let stepIndex = 0;
+    let payment = 'pix';
+    let formData = { name: '', email: '', cpf: '', cardNumber: '', cardName: '', cardExpiry: '', cardCvv: '' };
+    let seeded = false;
+
+    function amount() { return NGO.Draft.get().amount; }
+    function recurrence() { return NGO.Draft.get().recurrence; }
+    function campaignId() { return NGO.Draft.get().campaignId; }
+
+    function field(name, label, type, ph) {
+      const cls = 'focus-ring h-11 w-full rounded-lg border border-themed bg-transparent px-3.5 text-sm text-body';
+      return '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + label + '</label>' +
+        '<input name="' + name + '" type="' + (type || 'text') + '" value="' + (formData[name] || '') + '" placeholder="' + (ph || '') + '" class="' + cls + '"/>' +
+        '<p data-err="' + name + '" class="mt-1 hidden text-xs text-error-600"></p></div>';
+    }
+
+    function renderStep() {
+      const t = UI.t, icon = UI.icon, lang = UI.lang();
+      const st = NGO.get();
+      const step = STEPS[stepIndex];
+      const campaign = campaignId() != null ? st.campaigns.find((c) => c.id === campaignId()) : undefined;
+      const main = document.getElementById('tx-main');
+
+      if (step === 'done') {
+        main.innerHTML =
+          '<div class="mx-auto max-w-xl px-4 py-20 text-center sm:px-6">' +
+          '<span class="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-success-50 text-success-500 dark:bg-success-500/15">' + icon('check-circle', { size: 40 }) + '</span>' +
+          '<h1 class="mt-6 text-2xl font-bold text-heading sm:text-3xl">' + t('donate.confirmTitle') + '</h1>' +
+          '<p class="mt-3 text-muted">' + t('donate.confirmText', { amount: UI.fmt(amount()), recurrence: t('donate.' + recurrence()).toLowerCase() }) + '</p>' +
+          (campaign ? '<p class="mt-1 text-sm text-muted">' + t('donate.confirmCampaign', { campaign: campaign.title }) + '</p>' : '') +
+          '<div class="mt-8 flex justify-center gap-3"><a href="campanhas.html" class="inline-flex h-11 items-center gap-2 rounded-lg bg-brand-500 px-5 text-sm font-medium text-white hover:bg-brand-600">' + t('nav.campaigns') + '</a>' +
+          '<a href="index.html" data-reset-draft class="inline-flex h-11 items-center gap-2 rounded-lg border border-themed px-5 text-sm font-medium text-body hover:bg-gray-50 dark:hover:bg-gray-800">' + icon('home', { size: 16 }) + t('notFound.home') + '</a></div></div>';
+        return;
+      }
+
+      // Stepper
+      const stepper = ['amount', 'data', 'payment'].map((s, i) => {
+        const node = '<div class="flex items-center gap-2"><span class="flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold transition ' +
+          (i < stepIndex ? 'bg-success-500 text-white' : i === stepIndex ? 'bg-brand-500 text-white' : 'border border-themed text-muted') + '">' +
+          (i < stepIndex ? icon('check', { size: 16 }) : (i + 1)) + '</span>' +
+          '<span class="hidden text-sm font-medium sm:block ' + (i === stepIndex ? 'text-heading' : 'text-muted') + '">' + t('donate.steps.' + s) + '</span></div>';
+        const bar = i < 2 ? '<span class="mx-3 h-px flex-1 ' + (i < stepIndex ? 'bg-success-500' : 'bg-gray-200 dark:bg-gray-700') + '"></span>' : '';
+        return '<div class="flex flex-1 items-center last:flex-none">' + node + bar + '</div>';
+      }).join('');
+
+      let body = '';
+      if (step === 'amount') {
+        const active = st.campaigns.filter((c) => c.status === 'ativa');
+        const opts = '<option value="">' + t('donate.generalFund') + '</option>' +
+          active.map((c) => '<option value="' + c.id + '"' + (campaignId() === c.id ? ' selected' : '') + '>' + c.title + '</option>').join('');
+        body = '<div class="space-y-6">' +
+          '<div><label class="mb-2 block text-sm font-medium text-heading">' + t('donate.selectCampaign') + '</label>' +
+          '<select data-campaign class="focus-ring h-11 w-full rounded-lg border border-themed bg-transparent px-3.5 text-sm text-body">' + opts + '</select></div>' +
+          '<div id="donate-form"></div>' +
+          '<button type="button" data-next-amount class="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-brand-500 text-sm font-medium text-white transition hover:bg-brand-600 disabled:opacity-50"' + (amount() <= 0 ? ' disabled' : '') + '>' + t('common.continue') + icon('arrow-right', { size: 16 }) + '</button>' +
+          '</div>';
+      } else if (step === 'data') {
+        body = '<form data-step-form class="space-y-5"><h2 class="text-lg font-semibold text-heading">' + t('donate.yourData') + '</h2>' +
+          field('name', t('donate.name')) + field('email', t('donate.email'), 'email') + field('cpf', t('donate.cpf'), 'text', '000.000.000-00') +
+          summaryBlock() + navButtons('continue') + '</form>';
+      } else if (step === 'payment') {
+        const methods = ['pix', 'card', 'boleto'].map((m) =>
+          '<button type="button" data-method="' + m + '" class="flex flex-col items-center gap-2 rounded-lg border px-3 py-4 text-sm font-medium transition ' +
+          (payment === m ? 'border-brand-500 bg-brand-50 text-brand-600 dark:bg-brand-500/10' : 'border-themed text-body') + '">' +
+          icon(m === 'card' ? 'credit-card' : m === 'pix' ? 'zap' : 'list', { size: 22 }) + t('donate.methods.' + m) + '</button>').join('');
+        let extra = '';
+        if (payment === 'card') {
+          extra = '<div class="space-y-4 pt-2">' + field('cardNumber', t('donate.cardNumber'), 'text', '0000 0000 0000 0000') + field('cardName', t('donate.cardName')) +
+            '<div class="grid grid-cols-2 gap-4">' + field('cardExpiry', t('donate.cardExpiry'), 'text', 'MM/AA') + field('cardCvv', t('donate.cardCvv'), 'text', '123') + '</div></div>';
+        } else if (payment === 'pix') {
+          extra = '<p class="rounded-lg bg-blue-light-50 p-4 text-sm text-blue-light-700 dark:bg-blue-light-500/10">' + t('donate.pixInfo') + '</p>';
+        } else {
+          extra = '<p class="rounded-lg bg-warning-50 p-4 text-sm text-warning-700 dark:bg-warning-500/10">' + t('donate.boletoInfo') + '</p>';
+        }
+        body = '<form data-step-form class="space-y-5"><h2 class="text-lg font-semibold text-heading">' + t('donate.payment') + '</h2>' +
+          '<div class="grid grid-cols-3 gap-2" data-methods>' + methods + '</div>' + extra + summaryBlock() + navButtons('confirm') + '</form>';
+      }
+
+      main.innerHTML =
+        '<div class="mx-auto max-w-3xl px-4 py-10 sm:px-6 lg:px-8">' +
+        '<h1 class="text-center text-3xl font-bold text-heading sm:text-4xl">' + t('donate.title') + '</h1>' +
+        '<p class="mt-2 text-center text-muted">' + t('donate.subtitle') + '</p>' +
+        '<div class="mx-auto mt-8 flex max-w-md items-center">' + stepper + '</div>' +
+        '<div class="surface-card mt-8 rounded-2xl border p-6 sm:p-8">' + body + '</div></div>';
+
+      if (step === 'amount') {
+        document.getElementById('donate-form').innerHTML = UI.donationForm({ amount: amount(), recurrence: recurrence() });
+      }
+    }
+
+    function summaryBlock() {
+      const t = UI.t;
+      return '<div class="flex items-center justify-between rounded-lg bg-gray-50 px-4 py-3 text-sm dark:bg-white/5"><span class="text-muted">' + t('donate.summary') + '</span>' +
+        '<span class="font-semibold text-heading">' + UI.fmt(amount()) + ' · ' + t('donate.' + recurrence()) + '</span></div>';
+    }
+    function navButtons(kind) {
+      const t = UI.t, icon = UI.icon;
+      const label = kind === 'confirm' ? t('donate.confirmDonation') : t('common.continue');
+      return '<div class="flex items-center justify-between gap-3">' +
+        '<button type="button" data-back class="flex h-11 items-center gap-2 rounded-lg border border-themed px-5 text-sm font-medium text-body transition hover:bg-gray-50 dark:hover:bg-gray-800">' + icon('arrow-left', { size: 16 }) + t('common.back') + '</button>' +
+        '<button type="submit" class="flex h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-brand-500 px-6 text-sm font-medium text-white transition hover:bg-brand-600 sm:flex-none">' + label + icon('arrow-right', { size: 16 }) + '</button></div>';
+    }
+
+    function captureForm(form) {
+      ['name', 'email', 'cpf', 'cardNumber', 'cardName', 'cardExpiry', 'cardCvv'].forEach((k) => {
+        if (form[k]) formData[k] = form[k].value;
+      });
+    }
+
+    function validateData(form) {
+      const t = UI.t;
+      const errs = {};
+      if (!form.name.value.trim()) errs.name = t('donate.validation.required');
+      else if (form.name.value.trim().length < 3) errs.name = t('donate.validation.min');
+      if (!form.email.value.trim()) errs.email = t('donate.validation.required');
+      else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email.value)) errs.email = t('donate.validation.email');
+      if (!form.cpf.value.trim()) errs.cpf = t('donate.validation.required');
+      return errs;
+    }
+    function validatePayment(form) {
+      const t = UI.t;
+      const errs = {};
+      if (payment === 'card') {
+        if (!form.cardNumber.value.trim()) errs.cardNumber = t('donate.validation.required');
+        else if (form.cardNumber.value.replace(/\s/g, '').length < 13) errs.cardNumber = t('donate.validation.card');
+        if (!form.cardName.value.trim()) errs.cardName = t('donate.validation.required');
+        if (!form.cardExpiry.value.trim()) errs.cardExpiry = t('donate.validation.required');
+        if (!form.cardCvv.value.trim()) errs.cardCvv = t('donate.validation.required');
+        else if (form.cardCvv.value.trim().length < 3) errs.cardCvv = t('donate.validation.cvv');
+      }
+      return errs;
+    }
+    function showErrors(form, errs) {
+      form.querySelectorAll('[data-err]').forEach((el) => el.classList.add('hidden'));
+      Object.keys(errs).forEach((k) => {
+        const el = form.querySelector('[data-err="' + k + '"]');
+        if (el) { el.textContent = errs[k]; el.classList.remove('hidden'); }
+      });
+      return Object.keys(errs).length === 0;
+    }
+
+    window.renderPage = function () {
+      if (!seeded) {
+        const params = new URLSearchParams(window.location.search);
+        const slug = params.get('c');
+        if (slug) {
+          const c = Query.findCampaign(NGO.get().campaigns, slug);
+          if (c) NGO.Draft.setCampaign(c.id);
+        }
+        const u = Auth.getUser();
+        if (u) { formData.name = formData.name || u.name; formData.email = formData.email || u.email; }
+        seeded = true;
+      }
+      renderStep();
+    };
+
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('[data-reset-draft]')) { NGO.Draft.reset(); return; }
+      const pa = e.target.closest('#donate-form [data-amount]');
+      if (pa) { NGO.Draft.setAmount(Number(pa.getAttribute('data-amount'))); renderStep(); return; }
+      const fr = e.target.closest('#donate-form [data-recurrence]');
+      if (fr) { NGO.Draft.setRecurrence(fr.getAttribute('data-recurrence')); renderStep(); return; }
+      const me = e.target.closest('[data-method]');
+      if (me) { const form = me.closest('form'); if (form) captureForm(form); payment = me.getAttribute('data-method'); renderStep(); return; }
+      if (e.target.closest('[data-next-amount]')) { if (amount() > 0) { stepIndex = 1; renderStep(); } return; }
+      const back = e.target.closest('[data-back]');
+      if (back) { const form = back.closest('form'); if (form) captureForm(form); stepIndex -= 1; renderStep(); return; }
+    });
+
+    document.addEventListener('input', function (e) {
+      const ca = e.target.closest('#donate-form [data-custom-amount]');
+      if (ca) { NGO.Draft.setAmount(Math.max(0, Number(ca.value))); const btn = document.querySelector('[data-next-amount]'); if (btn) btn.disabled = amount() <= 0; }
+    });
+    document.addEventListener('change', function (e) {
+      const sel = e.target.closest('[data-campaign]');
+      if (sel) NGO.Draft.setCampaign(sel.value ? Number(sel.value) : null);
+    });
+
+    document.addEventListener('submit', function (e) {
+      const form = e.target.closest('[data-step-form]');
+      if (!form) return;
+      e.preventDefault();
+      const t = UI.t, st = NGO.get();
+      const step = STEPS[stepIndex];
+      captureForm(form);
+      if (step === 'data') {
+        if (!showErrors(form, validateData(form))) return;
+        stepIndex = 2;
+        renderStep();
+        return;
+      }
+      if (step === 'payment') {
+        if (!showErrors(form, validatePayment(form))) return;
+        const campaign = campaignId() != null ? st.campaigns.find((c) => c.id === campaignId()) : undefined;
+        const u = Auth.getUser();
+        NGO.addDonation({
+          donorId: (u && u.id) || 0,
+          donorName: formData.name,
+          campaignId: (campaign && campaign.id) || null,
+          campaignTitle: (campaign && campaign.title) || t('donate.generalFund'),
+          amount: amount(),
+          type: recurrence(),
+          status: 'confirmada',
+          method: payment,
+        });
+        UI.notify(t('donate.thankYou'), 'success');
+        stepIndex = 3;
+        renderStep();
+      }
+    });
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

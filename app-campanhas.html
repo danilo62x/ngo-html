@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>ONG — Doações &amp; Campanhas</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/ngo.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app" data-guard="true">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const field = 'h-11 w-full rounded-lg border border-themed bg-transparent px-3 text-sm text-body outline-none focus:border-brand-300 focus-ring';
+    let editingId = null;
+
+    function buildColumns() {
+      const t = UI.t, icon = UI.icon;
+      return [
+        {
+          key: 'title', header: t('campaignsAdmin.columns.title'),
+          render: (c) => '<div class="flex items-center gap-3"><img src="' + c.image + '" alt="" class="h-10 w-14 rounded-md object-cover"/><div><p class="font-medium text-heading">' + c.title + '</p><p class="text-xs text-muted">' + t('causes.' + c.cause) + '</p></div></div>',
+        },
+        {
+          key: 'raised', header: t('campaignsAdmin.columns.progress'),
+          render: (c) => { const pct = Query.goalProgress(c); return '<div class="w-40">' + UI.progressBar(pct, c.status === 'concluida' ? 'success' : 'brand', 'sm') + '<p class="mt-1 text-xs text-muted">' + UI.fmt(c.raised) + ' / ' + UI.fmt(c.goal) + ' (' + pct + '%)</p></div>'; },
+        },
+        { key: 'donors', header: t('campaignsAdmin.columns.donors'), render: (c) => '<span class="text-body">' + c.donors + '</span>' },
+        { key: 'status', header: t('campaignsAdmin.columns.status'), render: (c) => UI.statusPill(c.status, 'campaignStatus') },
+        {
+          key: 'actions', header: '', sortable: false,
+          render: (c) => '<div class="flex justify-end"><button type="button" data-edit="' + c.id + '" class="flex h-8 w-8 items-center justify-center rounded-lg border border-themed text-muted hover:text-brand-500" aria-label="' + t('common.edit') + '">' + icon('edit', { size: 15 }) + '</button></div>',
+        },
+      ];
+    }
+
+    function modalBody() {
+      const t = UI.t, st = NGO.get();
+      const c = editingId != null ? st.campaigns.find((x) => x.id === editingId) : null;
+      const lbl = (txt) => '<label class="mb-1.5 block text-sm font-medium text-heading">' + txt + '</label>';
+      const v = (x, d) => (c && c[x] != null ? String(c[x]) : (d || ''));
+      const causeOpts = Data.CAUSES.map((cz) => '<option value="' + cz + '"' + (c && c.cause === cz ? ' selected' : (!c && cz === 'educacao' ? ' selected' : '')) + '>' + t('causes.' + cz) + '</option>').join('');
+      const statusOpts = ['rascunho', 'ativa', 'concluida'].map((s) => '<option value="' + s + '"' + (c && c.status === s ? ' selected' : (!c && s === 'rascunho' ? ' selected' : '')) + '>' + t('campaignStatus.' + s) + '</option>').join('');
+      return (
+        '<form data-campaign-form class="space-y-4">' +
+        '<div>' + lbl(t('campaignsAdmin.form.title')) + '<input name="title" value="' + v('title') + '" class="' + field + '"/><p data-err="title" class="mt-1 hidden text-xs text-error-600"></p></div>' +
+        '<div class="grid gap-4 sm:grid-cols-2"><div>' + lbl(t('campaignsAdmin.form.cause')) + '<select name="cause" class="' + field + '">' + causeOpts + '</select></div>' +
+        '<div>' + lbl(t('campaignsAdmin.form.status')) + '<select name="status" class="' + field + '">' + statusOpts + '</select></div></div>' +
+        '<div class="grid gap-4 sm:grid-cols-2"><div>' + lbl(t('campaignsAdmin.form.goal')) + '<input name="goal" type="number" value="' + v('goal', '50000') + '" class="' + field + '"/><p data-err="goal" class="mt-1 hidden text-xs text-error-600"></p></div>' +
+        '<div>' + lbl(t('campaignsAdmin.form.deadline')) + '<input name="deadline" type="date" value="' + v('deadline') + '" class="' + field + '"/><p data-err="deadline" class="mt-1 hidden text-xs text-error-600"></p></div></div>' +
+        '<div>' + lbl(t('campaignsAdmin.form.description')) + '<textarea name="description" rows="4" class="focus-ring w-full rounded-lg border border-themed bg-transparent px-3 py-2.5 text-sm text-body">' + v('description') + '</textarea><p data-err="description" class="mt-1 hidden text-xs text-error-600"></p></div>' +
+        '<div class="flex justify-end gap-2 pt-2"><button type="button" data-modal-close class="h-10 rounded-lg border border-themed px-4 text-sm font-medium text-body hover:bg-gray-50 dark:hover:bg-gray-800">' + t('common.cancel') + '</button><button type="submit" class="h-10 rounded-lg bg-brand-500 px-5 text-sm font-medium text-white hover:bg-brand-600">' + t('common.save') + '</button></div>' +
+        '</form>'
+      );
+    }
+
+    function refreshTable() {
+      UI.dataTable({ id: 'campaigns-table', columns: buildColumns(), rows: NGO.get().campaigns, pageSize: 8, searchKeys: ['title'] });
+      UI.renderTable('campaigns-table');
+    }
+
+    function mountModal() {
+      const t = UI.t;
+      const modal = document.getElementById('campaign-modal');
+      modal.querySelector('h2').textContent = editingId != null ? t('campaignsAdmin.editTitle') : t('campaignsAdmin.new');
+      modal.querySelector('[data-modal-body]').innerHTML = modalBody();
+      const form = modal.querySelector('[data-campaign-form]');
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const errs = {};
+        if (!form.title.value.trim()) errs.title = t('common.required');
+        else if (form.title.value.trim().length < 3) errs.title = t('common.minChars', { n: 3 });
+        if (!form.goal.value || Number(form.goal.value) <= 0) errs.goal = t('common.positive');
+        if (!form.deadline.value) errs.deadline = t('common.required');
+        if (!form.description.value.trim()) errs.description = t('common.required');
+        form.querySelectorAll('[data-err]').forEach((el) => el.classList.add('hidden'));
+        Object.keys(errs).forEach((k) => { const el = form.querySelector('[data-err="' + k + '"]'); if (el) { el.textContent = errs[k]; el.classList.remove('hidden'); } });
+        if (Object.keys(errs).length) return;
+        const payload = {
+          title: form.title.value.trim(),
+          cause: form.cause.value,
+          status: form.status.value,
+          goal: Number(form.goal.value),
+          deadline: form.deadline.value,
+          description: form.description.value.trim(),
+        };
+        if (editingId != null) { NGO.updateCampaign(editingId, payload); UI.notify(t('campaignsAdmin.updated'), 'success'); }
+        else { NGO.createCampaign({ ...payload, image: 'https://images.unsplash.com/photo-1532629345422-7515f3d16bb6?w=800&h=500&fit=crop&q=70&auto=format' }); UI.notify(t('campaignsAdmin.created'), 'success'); }
+        UI.closeModal('campaign-modal');
+        refreshTable();
+      });
+    }
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon;
+      const action = '<button type="button" data-action="new-campaign" class="inline-flex h-10 items-center gap-2 rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition hover:bg-brand-600">' + icon('plus', { size: 16 }) + t('campaignsAdmin.new') + '</button>';
+
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({ title: t('campaignsAdmin.title'), subtitle: t('campaignsAdmin.subtitle'), action: action }) +
+        UI.dataTable({ id: 'campaigns-table', columns: buildColumns(), rows: NGO.get().campaigns, pageSize: 8, searchKeys: ['title'] }) +
+        UI.modal('campaign-modal', { title: t('campaignsAdmin.new'), body: '', size: 'lg' });
+
+      UI.renderTable('campaigns-table');
+      mountModal();
+    };
+
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('[data-action="new-campaign"]')) { editingId = null; mountModal(); UI.openModal('campaign-modal'); return; }
+      const ed = e.target.closest('[data-edit]');
+      if (ed) { editingId = Number(ed.getAttribute('data-edit')); mountModal(); UI.openModal('campaign-modal'); return; }
+    });
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

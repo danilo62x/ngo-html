@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>ONG — Doações &amp; Campanhas</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/ngo.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app" data-guard="true">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const field = 'h-11 w-full rounded-lg border border-themed bg-transparent px-3 text-sm text-body outline-none focus:border-brand-300 focus-ring';
+    const AVAIL_COLOR = { integral: 'success', parcial: 'warning', eventual: 'gray' };
+
+    function modalBody() {
+      const t = UI.t;
+      const lbl = (txt) => '<label class="mb-1.5 block text-sm font-medium text-heading">' + txt + '</label>';
+      const causeOpts = Data.CAUSES.map((c) => '<option value="' + c + '"' + (c === 'educacao' ? ' selected' : '') + '>' + t('causes.' + c) + '</option>').join('');
+      const statusOpts = ['planejado', 'andamento', 'concluido'].map((s) => '<option value="' + s + '"' + (s === 'planejado' ? ' selected' : '') + '>' + t('projectStatus.' + s) + '</option>').join('');
+      return (
+        '<form data-project-form class="space-y-4">' +
+        '<div>' + lbl(t('projectsAdmin.form.name')) + '<input name="name" class="' + field + '"/><p data-err="name" class="mt-1 hidden text-xs text-error-600"></p></div>' +
+        '<div class="grid gap-4 sm:grid-cols-2"><div>' + lbl(t('projectsAdmin.form.cause')) + '<select name="cause" class="' + field + '">' + causeOpts + '</select></div>' +
+        '<div>' + lbl(t('projectsAdmin.form.status')) + '<select name="status" class="' + field + '">' + statusOpts + '</select></div></div>' +
+        '<div>' + lbl(t('projectsAdmin.form.budget')) + '<input name="budget" type="number" value="50000" class="' + field + '"/><p data-err="budget" class="mt-1 hidden text-xs text-error-600"></p></div>' +
+        '<div>' + lbl(t('projectsAdmin.form.description')) + '<textarea name="description" rows="3" class="focus-ring w-full rounded-lg border border-themed bg-transparent px-3 py-2.5 text-sm text-body"></textarea><p data-err="description" class="mt-1 hidden text-xs text-error-600"></p></div>' +
+        '<div class="flex justify-end gap-2 pt-2"><button type="button" data-modal-close class="h-10 rounded-lg border border-themed px-4 text-sm font-medium text-body hover:bg-gray-50 dark:hover:bg-gray-800">' + t('common.cancel') + '</button><button type="submit" class="h-10 rounded-lg bg-brand-500 px-5 text-sm font-medium text-white hover:bg-brand-600">' + t('common.save') + '</button></div>' +
+        '</form>'
+      );
+    }
+
+    function mountModal() {
+      const t = UI.t;
+      const modal = document.getElementById('project-modal');
+      modal.querySelector('[data-modal-body]').innerHTML = modalBody();
+      const form = modal.querySelector('[data-project-form]');
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const errs = {};
+        if (!form.name.value.trim()) errs.name = t('common.required');
+        else if (form.name.value.trim().length < 3) errs.name = t('common.minChars', { n: 3 });
+        if (!form.budget.value || Number(form.budget.value) <= 0) errs.budget = t('common.positive');
+        if (!form.description.value.trim()) errs.description = t('common.required');
+        form.querySelectorAll('[data-err]').forEach((el) => el.classList.add('hidden'));
+        Object.keys(errs).forEach((k) => { const el = form.querySelector('[data-err="' + k + '"]'); if (el) { el.textContent = errs[k]; el.classList.remove('hidden'); } });
+        if (Object.keys(errs).length) return;
+        NGO.addProject({
+          name: form.name.value.trim(),
+          cause: form.cause.value,
+          status: form.status.value,
+          budget: Number(form.budget.value),
+          description: form.description.value.trim(),
+          spent: 0,
+          progress: 0,
+          volunteers: 0,
+          startDate: new Date().toISOString().slice(0, 10),
+        });
+        UI.notify(t('projectsAdmin.created'), 'success');
+        UI.closeModal('project-modal');
+        window.renderPage();
+      });
+    }
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon, st = NGO.get();
+      const action = '<button type="button" data-action="new-project" class="inline-flex h-10 items-center gap-2 rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition hover:bg-brand-600">' + icon('plus', { size: 16 }) + t('projectsAdmin.new') + '</button>';
+      const projects = st.projects.map((p) => UI.projectCard(p)).join('');
+      const volunteers = st.volunteers.map((v) =>
+        '<div class="surface-card flex items-center gap-3 rounded-2xl border p-4">' + UI.avatar({ src: v.avatar, name: v.name, size: 'md' }) +
+        '<div class="min-w-0 flex-1"><p class="truncate text-sm font-medium text-heading">' + v.name + '</p><p class="text-xs text-muted">' + v.area + '</p>' +
+        '<div class="mt-1.5 flex items-center gap-2">' + UI.badge(t('volunteers.availability.' + v.availability), AVAIL_COLOR[v.availability]) + '<span class="text-xs text-muted">' + t('volunteers.hours', { count: v.hours }) + '</span></div></div></div>'
+      ).join('');
+
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({ title: t('projectsAdmin.title'), subtitle: t('projectsAdmin.subtitle'), action: action }) +
+        '<div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">' + projects + '</div>' +
+        '<div class="mt-8"><h2 class="text-lg font-semibold text-heading">' + t('projectsAdmin.volunteersTitle') + '</h2><p class="mt-1 text-sm text-muted">' + t('projectsAdmin.volunteersSubtitle') + '</p>' +
+        '<div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">' + volunteers + '</div></div>' +
+        UI.modal('project-modal', { title: t('projectsAdmin.new'), body: '', size: 'lg' });
+
+      mountModal();
+    };
+
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('[data-action="new-project"]')) { mountModal(); UI.openModal('project-modal'); }
+    });
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>ONG — Doações &amp; Campanhas</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/ngo.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="public">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    let amount = 100;
+    let recurrence = 'unica';
+
+    function refreshSupport(campaign) {
+      const t = UI.t, lang = UI.lang();
+      const wrap = document.getElementById('support-form');
+      if (wrap) wrap.innerHTML = UI.donationForm({ amount: amount, recurrence: recurrence, compact: true });
+      const btn = document.getElementById('support-btn');
+      if (btn) {
+        const active = campaign.status === 'ativa';
+        btn.disabled = !active || amount <= 0;
+        btn.innerHTML = UI.icon('heart', { size: 18, strokeWidth: 2.2 }) + (active ? t('campaign.donateAmount', { amount: UI.fmt(amount) }) : t('campaign.closed'));
+      }
+    }
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon, lang = UI.lang();
+      const st = NGO.get();
+      const params = new URLSearchParams(window.location.search);
+      const slug = params.get('slug');
+      const campaign = slug ? Query.findCampaign(st.campaigns, slug) : undefined;
+
+      if (!campaign) {
+        document.getElementById('tx-main').innerHTML =
+          '<div class="mx-auto max-w-3xl px-4 py-20">' +
+          UI.emptyState({ icon: 'target', title: t('campaign.notFound'), description: t('campaign.notFoundDesc'),
+            action: '<a href="campanhas.html" class="rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-600">' + t('nav.campaigns') + '</a>' }) +
+          '</div>';
+        return;
+      }
+
+      const meta = Data.CAUSE_META[campaign.cause];
+      const recentDonors = st.donations.filter((d) => d.campaignId === campaign.id && d.status === 'confirmada').slice(0, 6);
+      const donorList = recentDonors.length === 0
+        ? '<p class="mt-3 text-sm text-muted">' + t('campaign.noDonors') + '</p>'
+        : '<ul class="mt-4 space-y-3">' + recentDonors.map((d) => {
+            const donor = st.donors.find((x) => x.id === d.donorId);
+            return '<li class="surface-card flex items-center gap-3 rounded-xl border p-3">' + UI.avatar({ src: donor && donor.avatar, name: d.donorName, size: 'sm' }) +
+              '<span class="flex-1 text-sm font-medium text-heading">' + d.donorName + '</span>' +
+              '<span class="text-sm font-semibold text-brand-600 dark:text-brand-400">' + UI.fmt(d.amount) + '</span></li>';
+          }).join('') + '</ul>';
+
+      document.getElementById('tx-main').innerHTML =
+        '<div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">' +
+        UI.breadcrumb([{ label: t('nav.campaigns'), href: 'campanhas.html' }, { label: campaign.title }]) +
+        '<div class="mt-6 grid gap-8 lg:grid-cols-[1.6fr_1fr]"><div>' +
+        '<div class="relative overflow-hidden rounded-2xl"><img src="' + campaign.image + '" alt="' + campaign.title + '" class="aspect-[16/9] w-full object-cover"/>' +
+        '<span class="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-xs font-medium text-heading backdrop-blur dark:bg-gray-900/80"><span style="color:' + meta.color + '">' + icon(meta.icon, { size: 14, strokeWidth: 2.2 }) + '</span>' + t('causes.' + campaign.cause) + '</span></div>' +
+        '<div class="mt-6 flex items-center gap-3"><h1 class="text-2xl font-bold text-heading sm:text-3xl">' + campaign.title + '</h1>' + UI.statusPill(campaign.status, 'campaignStatus') + '</div>' +
+        '<div class="mt-3 flex flex-wrap items-center gap-4 text-sm text-muted"><span class="inline-flex items-center gap-1.5">' + icon('calendar', { size: 15 }) + t('campaign.deadline', { date: UI.fmtDate(campaign.deadline) }) + '</span>' +
+        '<span class="inline-flex items-center gap-1.5">' + icon('users', { size: 15 }) + t('campaign.donorsCount', { count: campaign.donors }) + '</span></div>' +
+        '<div class="mt-6 text-body"><h2 class="text-lg font-semibold text-heading">' + t('campaign.aboutTitle') + '</h2><p class="mt-2 leading-relaxed text-muted">' + campaign.description + '</p><p class="mt-3 leading-relaxed text-muted">' + t('campaign.placeholderText') + '</p></div>' +
+        '<div class="mt-8"><h2 class="text-lg font-semibold text-heading">' + t('campaign.recentDonors') + '</h2>' + donorList + '</div>' +
+        '</div>' +
+        '<aside><div class="surface-card sticky top-24 rounded-2xl border p-6 shadow-theme-sm">' +
+        UI.goalProgress({ raised: campaign.raised, goal: campaign.goal, donors: campaign.donors }) +
+        '<div class="mt-6 border-t border-themed pt-6"><h2 class="text-base font-semibold text-heading">' + t('campaign.supportTitle') + '</h2>' +
+        '<div class="mt-4" id="support-form"></div>' +
+        '<button type="button" id="support-btn" class="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-brand-500 text-sm font-semibold text-white transition hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-50"></button>' +
+        '</div></div></aside></div></div>';
+
+      refreshSupport(campaign);
+
+      // Wire donation-form controls + the donate button.
+      const main = document.getElementById('tx-main');
+      main.addEventListener('click', function (e) {
+        const pa = e.target.closest('#support-form [data-amount]');
+        if (pa) { amount = Number(pa.getAttribute('data-amount')); refreshSupport(campaign); return; }
+        const fr = e.target.closest('#support-form [data-recurrence]');
+        if (fr) { recurrence = fr.getAttribute('data-recurrence'); refreshSupport(campaign); return; }
+        const btn = e.target.closest('#support-btn');
+        if (btn && !btn.disabled) {
+          NGO.Draft.start({ amount: amount, recurrence: recurrence, campaignId: campaign.id });
+          window.location.href = 'doar.html?c=' + campaign.slug;
+        }
+      });
+      main.addEventListener('input', function (e) {
+        const ca = e.target.closest('#support-form [data-custom-amount]');
+        if (ca) { amount = Math.max(0, Number(ca.value)); const btn = document.getElementById('support-btn'); if (btn) { btn.disabled = campaign.status !== 'ativa' || amount <= 0; btn.innerHTML = UI.icon('heart', { size: 18, strokeWidth: 2.2 }) + (campaign.status === 'ativa' ? UI.t('campaign.donateAmount', { amount: UI.fmt(amount) }) : UI.t('campaign.closed')); } }
+      });
+    };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>
